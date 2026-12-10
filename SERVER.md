@@ -1,6 +1,8 @@
 # Linux 配套程序与命令行
 
-KYNO 的 Windows 安装包提供客户端。服务器管理员提供 Linux 离线发行目录、可用预测引擎和 SSH 账户。已有服务器的用户可以从下面的“给已完成的任务评分”开始。新机器需要先完成“在新机部署”。
+新建 Linux 服务器时，先用普通任务账户安装公开评分器，再从 Windows 客户端通过 SSH 连接。基础评分依赖首次下载 21.16 MB，VoroIF-GNN、ABAG-Rank 和 DeepRank-Ab 均可之后单独添加。安装命令和从源码构建的方法见[中文安装手册](https://github.com/w2386411651-lang/KYNO/blob/linux-score-v0.4.1-1/linux/README.md)。[下载 Linux 安装程序](https://github.com/w2386411651-lang/KYNO/releases/tag/linux-score-v0.4.1-1)
+
+已连接现有服务器的用户可直接跳到“给已完成的任务评分”。如需提交结构预测，由管理员另行配置相应预测引擎和提交网关。
 
 ## 程序和数据放在哪里
 
@@ -8,8 +10,8 @@ KYNO 的 Windows 安装包提供客户端。服务器管理员提供 Linux 离�
 
 | 组件 | 位置和作用 |
 | --- | --- |
-| 统一命令 | `/opt/ai/kyno/current/bin/kyno` 提供环境检查、提交、评分和桌面通信。`current/bin/kyno-score` 是评分命令。 |
-| 提交和读取 | `current/gateway/` 对接服务器预测入口，`current/rpc/` 供 Windows 客户端查询任务与评分。 |
+| 统一命令 | `/opt/ai/kyno/current/bin/kyno` 提供环境检查、评分和桌面通信。`current/bin/kyno-score` 是评分命令。 |
+| 提交和读取 | `current/rpc/` 供 Windows 客户端查询任务与评分。另行部署完整预测服务时，`current/gateway/` 对接预测入口。 |
 | 评分与自动派单 | `current/scorer/app/` 执行评分。`current/scheduler/` 检查配置的任务目录，在识别到支持的预测任务完成后提交 pDockQ2。 |
 | 依赖与配置 | `envs/` 存放评分用 Python 环境，`tools/` 存放外部工具及权重。`config/server.json` 配置各路径和自动发现范围。 |
 | 后台状态 | `state/auto-pdockq2/watch.sqlite` 保存自动派单记录。`state/interface-metrics/` 保存运行状态和锁。 |
@@ -39,7 +41,7 @@ KYNO=/opt/ai/kyno/current/bin/kyno
 
 **查结果**。打开 MobaXterm 左侧文件面板，进入任务根目录下的 `analysis/interface_metrics/` 即可找到 `scores.sqlite`。手动命令的 `--status` 只查询该命令在指定轮次提交的记录，自动派单写入的分数同样保存在任务评分库。要生成方便阅读的表格，在 Windows 里打开对应任务，点 **评分 → 导出 → 正式评分表**。
 
-## 在新机部署
+## 管理员已有完整离线发行目录时
 
 配套离线包适用于 **Ubuntu 24.04 x86-64、CPython 3.12**，需要 Python venv、GNU tar 和 zstd。管理员应从自己的分发渠道取得同一版的程序归档、`program.json`、`dependencies.json`、`install.py`、`prepare_runtimes.py` 和完整的 `offline/`。Windows 下载页提供桌面端；部署 AF3、Boltz-2 等预测引擎还需要各自的运行环境、授权权重和所用 MSA 数据库。
 
